@@ -1,6 +1,6 @@
 # Airfoil Acoustics — Noise Predictor
 
-A local web interface for predicting scaled sound-pressure level (dB) from the NASA Airfoil Self-Noise dataset. The app trains a `DecisionTreeRegressor` with the notebook's 80/20 split and `random_state=42`, then serves predictions from the trained model.
+A local Flask web interface for predicting scaled sound-pressure level (dB) from the NASA Airfoil Self-Noise dataset. The exported `app` object also supports Python web-app launchers. It trains a `DecisionTreeRegressor` with the notebook's 80/20 split and `random_state=42`, then serves predictions from the trained model.
 
 ## Run on Windows
 

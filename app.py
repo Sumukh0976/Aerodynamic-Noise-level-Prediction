@@ -1,10 +1,9 @@
-import json
 import math
 import os
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
 
+from flask import Flask, jsonify, request, send_from_directory
+from werkzeug.exceptions import BadRequest, RequestEntityTooLarge, UnsupportedMediaType
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
@@ -78,110 +77,71 @@ def load_model():
 MODEL, METADATA = load_model()
 
 
-class AppHandler(BaseHTTPRequestHandler):
-    def send_json(self, payload, status=200):
-        body = json.dumps(payload).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
-
-    def do_GET(self):
-        path = urlparse(self.path).path
-        if path == "/api/metadata":
-            self.send_json(METADATA)
-            return
-
-        static_files = {
-            "/": ("index.html", "text/html; charset=utf-8"),
-            "/styles.css": ("styles.css", "text/css; charset=utf-8"),
-            "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-        }
-        if path not in static_files:
-            self.send_error(404, "Not found")
-            return
-
-        filename, content_type = static_files[path]
-        body = (BASE_DIR / filename).read_bytes()
-        self.send_response(200)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def do_POST(self):
-        if urlparse(self.path).path != "/api/predict":
-            self.send_error(404, "Not found")
-            return
-
-        try:
-            content_length = int(self.headers.get("Content-Length", "0"))
-            if content_length <= 0 or content_length > 8192:
-                self.send_json({"error": "Request body must be between 1 and 8192 bytes."}, 400)
-                return
-
-            payload = json.loads(self.rfile.read(content_length))
-            if not isinstance(payload, dict) or set(payload) != set(FEATURE_COLUMNS):
-                self.send_json(
-                    {"error": "Provide exactly one numeric value for each input feature."},
-                    400,
-                )
-                return
-
-            values = {}
-            for feature in FEATURE_COLUMNS:
-                value = payload[feature]
-                if isinstance(value, bool) or not isinstance(value, (int, float)):
-                    self.send_json({"error": f"{feature} must be a number."}, 400)
-                    return
-                if not math.isfinite(value):
-                    self.send_json({"error": f"{feature} must be finite."}, 400)
-                    return
-                limits = next(item for item in METADATA["features"] if item["key"] == feature)
-                if value < limits["min"] or value > limits["max"]:
-                    self.send_json(
-                        {
-                            "error": (
-                                f"{feature} must be between {limits['min']} and "
-                                f"{limits['max']} for this dataset."
-                            )
-                        },
-                        400,
-                    )
-                    return
-                values[feature] = float(value)
-
-            prediction = MODEL.predict(pd.DataFrame([values], columns=FEATURE_COLUMNS))[0]
-            self.send_json(
-                {
-                    "prediction_db": float(prediction),
-                    "model": METADATA["model"],
-                }
-            )
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            self.send_json({"error": "Request body must be valid JSON."}, 400)
-        except (TypeError, ValueError) as error:
-            self.send_json({"error": str(error)}, 400)
-
-    def log_message(self, format_string, *args):
-        print(f"{self.address_string()} - {format_string % args}")
+app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 8192
+application = app
 
 
-def main():
-    host = "127.0.0.1"
-    port = int(os.environ.get("PORT", "8000"))
-    server = ThreadingHTTPServer((host, port), AppHandler)
-    print(f"Airfoil noise predictor running at http://{host}:{port}")
-    print("Press Ctrl+C to stop the server.")
+@app.get("/")
+def home():
+    return send_from_directory(BASE_DIR, "index.html")
+
+
+@app.get("/styles.css")
+def styles():
+    return send_from_directory(BASE_DIR, "styles.css")
+
+
+@app.get("/app.js")
+def frontend_script():
+    return send_from_directory(BASE_DIR, "app.js")
+
+
+@app.get("/api/metadata")
+def metadata():
+    return jsonify(METADATA)
+
+
+@app.post("/api/predict")
+def predict():
+    if request.content_length is None or request.content_length <= 0:
+        return jsonify(error="Request body must not be empty."), 400
+
     try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\nStopping server...")
-    finally:
-        server.server_close()
+        payload = request.get_json()
+    except (BadRequest, UnsupportedMediaType):
+        return jsonify(error="Request body must be valid JSON."), 400
+
+    if not isinstance(payload, dict) or set(payload) != set(FEATURE_COLUMNS):
+        return jsonify(error="Provide exactly one numeric value for each input feature."), 400
+
+    values = {}
+    for feature in FEATURE_COLUMNS:
+        value = payload[feature]
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return jsonify(error=f"{feature} must be a number."), 400
+        if not math.isfinite(value):
+            return jsonify(error=f"{feature} must be finite."), 400
+        limits = next(item for item in METADATA["features"] if item["key"] == feature)
+        if value < limits["min"] or value > limits["max"]:
+            return jsonify(
+                error=(
+                    f"{feature} must be between {limits['min']} and "
+                    f"{limits['max']} for this dataset."
+                )
+            ), 400
+        values[feature] = float(value)
+
+    prediction = MODEL.predict(pd.DataFrame([values], columns=FEATURE_COLUMNS))[0]
+    return jsonify(prediction_db=float(prediction), model=METADATA["model"])
+
+
+@app.errorhandler(RequestEntityTooLarge)
+def request_too_large(_error):
+    return jsonify(error="Request body must not exceed 8192 bytes."), 413
 
 
 if __name__ == "__main__":
-    main()
+    port = int(os.environ.get("PORT", "8000"))
+    print(f"Airfoil noise predictor running at http://127.0.0.1:{port}")
+    app.run(host="127.0.0.1", port=port, threaded=True)
