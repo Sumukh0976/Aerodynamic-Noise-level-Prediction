@@ -69,6 +69,8 @@ async function loadMetadata() {
     document.querySelector("#metric-r2").textContent = metadata.metrics.r2.toFixed(3);
     document.querySelector("#metric-mae").textContent = `${metadata.metrics.mae.toFixed(2)} dB`;
     document.querySelector("#metric-rmse").textContent = `${metadata.metrics.rmse.toFixed(2)} dB`;
+    document.querySelector("#hero-observations").textContent = metadata.observations.toLocaleString();
+    document.querySelector("#hero-r2").textContent = metadata.metrics.r2.toFixed(3);
   } catch (error) {
     fieldList.replaceChildren();
     renderError(error.message);

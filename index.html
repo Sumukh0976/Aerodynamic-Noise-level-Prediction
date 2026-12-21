@@ -21,15 +21,24 @@
           </span>
           <span class="brand-name">AIRFOIL<span> / </span>ACOUSTICS</span>
         </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#overview">Overview</a>
+          <a href="#predictor">Predictor</a>
+          <a href="#method">Methodology</a>
+        </nav>
         <div class="topbar-meta"><span class="live-dot"></span><span>LOCAL MODEL</span><span class="meta-divider"></span><span>NASA DATASET</span></div>
       </header>
 
       <main>
-        <section class="hero">
+        <section class="hero" id="overview">
           <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-line"></span> AERODYNAMIC SOUND LAB <span class="eyebrow-index">01 — 02</span></p>
+            <p class="eyebrow"><span class="eyebrow-line"></span> AERODYNAMIC SOUND LAB <span class="eyebrow-index">01 — 03</span></p>
             <h1>Hear the shape<br>of <span>flight.</span></h1>
             <p class="hero-description">Estimate airfoil self-noise from five aerodynamic parameters. A decision tree trained on NASA wind-tunnel measurements turns your setup into a sound-pressure prediction.</p>
+            <div class="hero-actions">
+              <a class="primary-link" href="#predictor">Explore the predictor <span>↘</span></a>
+              <a class="text-link" href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise" target="_blank" rel="noreferrer">About the dataset <span>↗</span></a>
+            </div>
             <div class="hero-footnote"><span class="footnote-icon">↳</span> Scaled sound pressure level <span class="unit-pill">dB</span></div>
           </div>
           <div class="hero-visual" aria-hidden="true">
@@ -68,7 +77,21 @@
           </div>
         </section>
 
-        <section class="workspace" aria-label="Noise prediction workspace">
+        <section class="overview-strip" aria-label="Project overview">
+          <div class="strip-intro"><span class="strip-spark">✳</span><span>FROM WIND TUNNEL TO<br><strong>INSTANT ESTIMATE</strong></span></div>
+          <div class="strip-stat"><strong id="hero-observations">1,503</strong><span>MEASUREMENTS</span></div>
+          <div class="strip-stat"><strong>05</strong><span>FLOW VARIABLES</span></div>
+          <div class="strip-stat"><strong id="hero-r2">0.893</strong><span>TEST R² SCORE</span></div>
+          <div class="strip-end">NASA<br>DATASET <span>↗</span></div>
+        </section>
+
+        <section id="predictor" class="predictor-section" aria-label="Noise prediction workspace">
+          <div class="section-intro">
+            <p class="eyebrow"><span class="eyebrow-line"></span> INTERACTIVE MODEL</p>
+            <h2>Set the conditions.<br><span>Get the estimate.</span></h2>
+            <p>Adjust the five measured flow properties below. The model returns its predicted scaled sound-pressure level in decibels.</p>
+          </div>
+          <div class="workspace">
           <div class="panel input-panel">
             <div class="panel-heading">
               <div><p class="section-kicker">01 / INPUT PARAMETERS</p><h2>Configure the flow</h2></div>
@@ -112,12 +135,56 @@
             </div>
             <p class="disclaimer">Predictions are model estimates from historical wind-tunnel data, not a substitute for acoustic testing.</p>
           </div>
+          </div>
+        </section>
+
+        <section id="method" class="method-section">
+          <div class="method-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> THE SCIENCE BEHIND THE ESTIMATE</p>
+              <h2>Measured in a tunnel.<br><span>Modeled for a moment.</span></h2>
+            </div>
+            <p class="method-summary">A compact machine-learning workflow built around the NASA Airfoil Self-Noise dataset—not a black-box promise, but a transparent estimate from recorded experiments.</p>
+          </div>
+          <div class="method-grid">
+            <article class="method-card">
+              <span class="method-number">01</span>
+              <span class="method-icon icon-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <h3>Five measured inputs</h3>
+              <p>Frequency, angle of attack, chord length, free-stream velocity, and displacement thickness describe each airfoil test condition.</p>
+              <span class="method-tag">REAL WIND-TUNNEL DATA</span>
+            </article>
+            <article class="method-card">
+              <span class="method-number">02</span>
+              <span class="method-icon icon-tree" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <h3>A decision tree model</h3>
+              <p>The regressor learns how recorded flow conditions relate to scaled sound pressure, then estimates a value for your inputs.</p>
+              <span class="method-tag">SCIKIT-LEARN · REGRESSION</span>
+            </article>
+            <article class="method-card">
+              <span class="method-number">03</span>
+              <span class="method-icon icon-check" aria-hidden="true">✓</span>
+              <h3>Evaluated on held-out data</h3>
+              <p>Performance is measured on a separate test split. Mean absolute error is shown in decibels alongside R² and RMSE.</p>
+              <span class="method-tag">80 / 20 TRAIN-TEST SPLIT</span>
+            </article>
+          </div>
+          <div class="dataset-band">
+            <div class="dataset-symbol" aria-hidden="true">N</div>
+            <div class="dataset-copy">
+              <span class="section-kicker">OPEN RESEARCH DATA</span>
+              <h3>NASA Airfoil Self-Noise</h3>
+              <p>Acoustic and aerodynamic measurements from airfoil blade sections tested in an anechoic wind tunnel.</p>
+            </div>
+            <a class="dataset-link" href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise" target="_blank" rel="noreferrer">View dataset <span>↗</span></a>
+          </div>
         </section>
       </main>
 
       <footer class="footer">
+        <a class="footer-brand" href="#overview">AIRFOIL <span>/</span> ACOUSTICS</a>
         <span>NASA AIRFOIL SELF-NOISE DATASET <span class="footer-separator">/</span> UCI MACHINE LEARNING REPOSITORY</span>
-        <span class="footer-right">ENGINEERED FOR THE SOUND OF FLIGHT <span class="footer-mark">✳</span></span>
+        <a class="footer-top" href="#overview">BACK TO TOP ↑</a>
       </footer>
     </div>
   </body>
