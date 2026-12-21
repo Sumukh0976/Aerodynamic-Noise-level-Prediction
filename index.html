@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b26">
+    <title>Airfoil Acoustics — Noise Predictor</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Airfoil Acoustics home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M4 20.5c5.4 0 7.7-9 13-9 4.1 0 5.3 5.4 11 5.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M4 25.2c5.4 0 7.7-9 13-9 4.1 0 5.3 5.4 11 5.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".45"/>
+              <circle cx="25.5" cy="8" r="2.5" fill="#c7f36b"/>
+            </svg>
+          </span>
+          <span class="brand-name">AIRFOIL<span> / </span>ACOUSTICS</span>
+        </a>
+        <div class="topbar-meta"><span class="live-dot"></span><span>LOCAL MODEL</span><span class="meta-divider"></span><span>NASA DATASET</span></div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> AERODYNAMIC SOUND LAB <span class="eyebrow-index">01 — 02</span></p>
+            <h1>Hear the shape<br>of <span>flight.</span></h1>
+            <p class="hero-description">Estimate airfoil self-noise from five aerodynamic parameters. A decision tree trained on NASA wind-tunnel measurements turns your setup into a sound-pressure prediction.</p>
+            <div class="hero-footnote"><span class="footnote-icon">↳</span> Scaled sound pressure level <span class="unit-pill">dB</span></div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="visual-grid"></div>
+            <div class="visual-orbit orbit-one"></div>
+            <div class="visual-orbit orbit-two"></div>
+            <svg class="airfoil-art" viewBox="0 0 560 310" fill="none">
+              <defs>
+                <linearGradient id="foil" x1="140" y1="110" x2="412" y2="202" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#D9F598"/>
+                  <stop offset=".52" stop-color="#A7DE72"/>
+                  <stop offset="1" stop-color="#76B69B"/>
+                </linearGradient>
+                <filter id="glow" x="48" y="52" width="460" height="210" filterUnits="userSpaceOnUse">
+                  <feGaussianBlur stdDeviation="17" result="blur"/>
+                  <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                </filter>
+              </defs>
+              <path d="M70 154c107-67 227-76 424-39-105 8-233 28-424 39Z" fill="#9FE276" opacity=".1" filter="url(#glow)"/>
+              <path d="M70 154c107-67 227-76 424-39-105 8-233 28-424 39Z" fill="url(#foil)" fill-opacity=".92"/>
+              <path d="M70 154c126-18 280-34 424-39" stroke="#E8FFD1" stroke-opacity=".8" stroke-width="1.2"/>
+              <path d="M104 149c89-22 174-31 272-35" stroke="#10221E" stroke-opacity=".28" stroke-width="1"/>
+              <path d="M148 195c78-18 180-27 287-25" stroke="#9FC7AD" stroke-opacity=".22" stroke-width="1" stroke-dasharray="4 7"/>
+              <path d="M120 226c107-34 236-43 364-24" stroke="#8CB79E" stroke-opacity=".3" stroke-width="1" stroke-dasharray="2 8"/>
+              <circle cx="70" cy="154" r="3" fill="#E8FFD1"/>
+              <circle cx="494" cy="115" r="3" fill="#C7F36B"/>
+              <path d="M70 154V245M494 115V245M70 245H494" stroke="#8BA3A0" stroke-opacity=".23" stroke-width="1" stroke-dasharray="3 6"/>
+              <path d="M70 258H494" stroke="#8BA3A0" stroke-opacity=".42"/>
+              <path d="M70 254v8m424-8v8" stroke="#8BA3A0" stroke-opacity=".42"/>
+              <text x="279" y="277" fill="#91A5A1" font-family="DM Mono, monospace" font-size="9" letter-spacing="2">CHORD / SECTION PROFILE</text>
+              <text x="45" y="207" fill="#91A5A1" font-family="DM Mono, monospace" font-size="8" letter-spacing="1" transform="rotate(-90 45 207)">PRESSURE</text>
+            </svg>
+            <div class="visual-tag tag-top"><span>FLOW PROFILE</span><i></i></div>
+            <div class="visual-tag tag-bottom"><i></i><span>ACOUSTIC RESPONSE</span></div>
+            <div class="visual-coordinate">NACA 0012 <span>·</span> WIND TUNNEL</div>
+          </div>
+        </section>
+
+        <section class="workspace" aria-label="Noise prediction workspace">
+          <div class="panel input-panel">
+            <div class="panel-heading">
+              <div><p class="section-kicker">01 / INPUT PARAMETERS</p><h2>Configure the flow</h2></div>
+              <span class="step-badge">5 VARIABLES</span>
+            </div>
+            <p class="panel-intro">Set the test conditions to estimate the airfoil's acoustic response.</p>
+            <form id="prediction-form">
+              <div id="field-list" class="field-list">
+                <div class="loading-state">Loading model parameters<span class="loading-dots">...</span></div>
+              </div>
+              <button class="predict-button" id="predict-button" type="submit" disabled>
+                <span>Run prediction</span><span class="button-arrow">↗</span>
+              </button>
+              <p class="form-note"><span class="lock-icon">⌑</span> Calculated locally. Your inputs stay on this device.</p>
+            </form>
+          </div>
+
+          <div class="panel result-panel">
+            <div class="panel-heading">
+              <div><p class="section-kicker">02 / PREDICTION OUTPUT</p><h2>Sound pressure</h2></div>
+              <span class="result-status"><span class="live-dot"></span> READY</span>
+            </div>
+            <div class="result-display" id="result-display" aria-live="polite">
+              <div class="result-placeholder">
+                <div class="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <p>Awaiting parameters</p>
+                <span>Submit the flow conditions to see a prediction.</span>
+              </div>
+            </div>
+            <div class="result-baseline">
+              <div><span class="baseline-label">MODEL</span><span class="baseline-value" id="model-name">Decision Tree Regressor</span></div>
+              <div><span class="baseline-label">TRAINING SET</span><span class="baseline-value"><span id="observation-count">—</span> measurements</span></div>
+            </div>
+            <div class="metrics-block">
+              <div class="metrics-title"><span>TEST PERFORMANCE</span><span>80 / 20 HOLDOUT</span></div>
+              <div class="metrics-grid">
+                <div class="metric"><span class="metric-label">R² SCORE</span><strong id="metric-r2">—</strong><span class="metric-caption">variance explained</span></div>
+                <div class="metric"><span class="metric-label">MAE</span><strong id="metric-mae">—</strong><span class="metric-caption">average error · dB</span></div>
+                <div class="metric"><span class="metric-label">RMSE</span><strong id="metric-rmse">—</strong><span class="metric-caption">root mean error · dB</span></div>
+              </div>
+            </div>
+            <p class="disclaimer">Predictions are model estimates from historical wind-tunnel data, not a substitute for acoustic testing.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>NASA AIRFOIL SELF-NOISE DATASET <span class="footer-separator">/</span> UCI MACHINE LEARNING REPOSITORY</span>
+        <span class="footer-right">ENGINEERED FOR THE SOUND OF FLIGHT <span class="footer-mark">✳</span></span>
+      </footer>
+    </div>
+  </body>
+</html>
