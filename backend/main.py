@@ -1,0 +1,186 @@
+import json
+import math
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any
+
+import joblib
+import numpy as np
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, ConfigDict, Field
+from sklearn.model_selection import train_test_split
+
+
+BACKEND_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BACKEND_DIR.parent
+MODEL_PATH = BACKEND_DIR / "model" / "airfoil_final_model.pkl"
+DATA_PATH = PROJECT_DIR / "data" / "airfoil_self_noise.csv"
+METRICS_PATH = BACKEND_DIR / "data" / "metrics.json"
+IMPORTANCE_PATH = BACKEND_DIR / "data" / "feature_importance.json"
+FEATURE_COLUMNS = [
+    "frequency",
+    "attack-angle",
+    "chord-length",
+    "free-stream-velocity",
+    "suction-side-displacement-thickness",
+]
+TARGET_COLUMN = "scaled-sound-pressure"
+API_FEATURES = [
+    "frequency",
+    "attack_angle",
+    "chord_length",
+    "free_stream_velocity",
+    "displacement_thickness",
+]
+DATASET_KEYS = {
+    "frequency": "frequency",
+    "attack-angle": "attack_angle",
+    "chord-length": "chord_length",
+    "free-stream-velocity": "free_stream_velocity",
+    "suction-side-displacement-thickness": "displacement_thickness",
+    "scaled-sound-pressure": "scaled_sound_pressure",
+}
+FEATURE_LABELS = {
+    "frequency": ("Frequency", "Hz"),
+    "attack_angle": ("Angle of attack", "deg"),
+    "chord_length": ("Chord length", "m"),
+    "free_stream_velocity": ("Free-stream velocity", "m/s"),
+    "displacement_thickness": ("Suction-side displacement thickness", "m"),
+    "scaled_sound_pressure": ("Scaled sound pressure", "dB"),
+}
+
+
+class PredictionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    frequency: float = Field(ge=200, le=20000)
+    attack_angle: float = Field(ge=0, le=22.2)
+    chord_length: float = Field(ge=0.0254, le=0.3048)
+    free_stream_velocity: float = Field(ge=31.7, le=71.3)
+    displacement_thickness: float = Field(ge=0.0004, le=0.0584)
+
+
+def load_json(path: Path) -> dict[str, Any]:
+    with path.open(encoding="utf-8") as source:
+        payload = json.load(source)
+    if not isinstance(payload, dict):
+        raise ValueError(f"{path.name} must contain a JSON object.")
+    return payload
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    if not MODEL_PATH.is_file():
+        raise FileNotFoundError(
+            f"Model not found at {MODEL_PATH}. Place your trained model there."
+        )
+    if not DATA_PATH.is_file():
+        raise FileNotFoundError(f"Airfoil dataset not found at {DATA_PATH}.")
+
+    model = joblib.load(MODEL_PATH)
+    if not callable(getattr(model, "predict", None)):
+        raise TypeError(f"The model at {MODEL_PATH} does not implement predict().")
+
+    data = pd.read_csv(DATA_PATH)
+    required_columns = FEATURE_COLUMNS + [TARGET_COLUMN]
+    missing_columns = [column for column in required_columns if column not in data]
+    if missing_columns:
+        raise ValueError(f"Dataset is missing required columns: {missing_columns}")
+
+    application.state.model = model
+    application.state.dataset = data
+    yield
+
+
+app = FastAPI(
+    title="AeroNoise AI API",
+    description="Airfoil self-noise regression and dataset exploration.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/")
+def health() -> dict[str, str]:
+    return {"status": "ok", "service": "AeroNoise AI"}
+
+
+@app.post("/predict")
+def predict(payload: PredictionInput, request: Request) -> dict[str, float]:
+    values = [getattr(payload, feature) for feature in API_FEATURES]
+    prediction = float(request.app.state.model.predict(np.asarray([values], dtype=float))[0])
+    if not math.isfinite(prediction):
+        raise HTTPException(status_code=500, detail="The model returned a non-finite prediction.")
+    return {"predicted_spl": prediction}
+
+
+@app.get("/metrics")
+def metrics() -> dict[str, Any]:
+    return load_json(METRICS_PATH)
+
+
+@app.get("/feature-importance")
+def feature_importance() -> dict[str, Any]:
+    return load_json(IMPORTANCE_PATH)
+
+
+@app.get("/dataset")
+def dataset(request: Request) -> dict[str, Any]:
+    data: pd.DataFrame = request.app.state.dataset
+    feature_keys = [DATASET_KEYS[column] for column in FEATURE_COLUMNS]
+    columns = FEATURE_COLUMNS + [TARGET_COLUMN]
+    summary = {
+        DATASET_KEYS[column]: {
+            "label": FEATURE_LABELS[DATASET_KEYS[column]][0],
+            "unit": FEATURE_LABELS[DATASET_KEYS[column]][1],
+            "min": float(data[column].min()),
+            "max": float(data[column].max()),
+            "mean": float(data[column].mean()),
+        }
+        for column in columns
+    }
+    correlation = data[columns].corr().rename(index=DATASET_KEYS, columns=DATASET_KEYS)
+    records = [
+        {
+            DATASET_KEYS[column]: float(row[column])
+            for column in columns
+        }
+        for _, row in data.iterrows()
+    ]
+    return {
+        "observations": int(len(data)),
+        "features": feature_keys,
+        "target": "scaled_sound_pressure",
+        "summary": summary,
+        "correlation": {
+            row: {column: float(value) for column, value in values.items()}
+            for row, values in correlation.iterrows()
+        },
+        "records": records,
+    }
+
+
+@app.get("/actual-vs-predicted")
+def actual_vs_predicted(request: Request) -> dict[str, Any]:
+    data: pd.DataFrame = request.app.state.dataset
+    features = data[FEATURE_COLUMNS]
+    target = data[TARGET_COLUMN]
+    _, x_test, _, y_test = train_test_split(
+        features, target, test_size=0.2, random_state=42
+    )
+    predictions = request.app.state.model.predict(x_test.to_numpy())
+    records = [
+        {"actual": float(actual), "predicted": float(predicted)}
+        for actual, predicted in zip(y_test.iloc[:180], predictions[:180])
+    ]
+    return {"model": MODEL_PATH.name, "records": records}

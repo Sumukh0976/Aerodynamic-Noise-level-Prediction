@@ -1,0 +1,34 @@
+{
+  "features": [
+    {
+      "key": "frequency",
+      "label": "Frequency",
+      "unit": "Hz",
+      "importance": 0.42782826449169026
+    },
+    {
+      "key": "attack_angle",
+      "label": "Angle of attack",
+      "unit": "deg",
+      "importance": 0.033617400697175705
+    },
+    {
+      "key": "chord_length",
+      "label": "Chord length",
+      "unit": "m",
+      "importance": 0.09099434949840064
+    },
+    {
+      "key": "free_stream_velocity",
+      "label": "Free-stream velocity",
+      "unit": "m/s",
+      "importance": 0.03661925591018835
+    },
+    {
+      "key": "displacement_thickness",
+      "label": "Displacement thickness",
+      "unit": "m",
+      "importance": 0.41094072940254495
+    }
+  ]
+}

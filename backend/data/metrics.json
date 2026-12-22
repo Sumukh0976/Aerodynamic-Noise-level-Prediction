@@ -1,0 +1,48 @@
+{
+  "is_placeholder": true,
+  "note": "Illustrative sample values only. Replace these with results from your own held-out evaluation.",
+  "models": [
+    {
+      "name": "Multiple Linear Regression",
+      "mae": 3.42,
+      "mse": 18.75,
+      "rmse": 4.33,
+      "r2": 0.68
+    },
+    {
+      "name": "Decision Tree",
+      "mae": 2.13,
+      "mse": 10.92,
+      "rmse": 3.30,
+      "r2": 0.81
+    },
+    {
+      "name": "Random Forest",
+      "mae": 1.72,
+      "mse": 7.65,
+      "rmse": 2.77,
+      "r2": 0.87
+    },
+    {
+      "name": "Gradient Boosting",
+      "mae": 1.86,
+      "mse": 8.43,
+      "rmse": 2.90,
+      "r2": 0.85
+    },
+    {
+      "name": "KNN",
+      "mae": 2.61,
+      "mse": 13.98,
+      "rmse": 3.74,
+      "r2": 0.76
+    },
+    {
+      "name": "SVR",
+      "mae": 3.08,
+      "mse": 16.62,
+      "rmse": 4.08,
+      "r2": 0.71
+    }
+  ]
+}

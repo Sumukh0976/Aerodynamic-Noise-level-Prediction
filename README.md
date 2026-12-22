@@ -1,16 +1,45 @@
-# Airfoil Acoustics — Noise Predictor
+# AeroNoise AI
 
-A local Flask web interface for predicting scaled sound-pressure level (dB) from the NASA Airfoil Self-Noise dataset. The exported `app` object also supports Python web-app launchers. It trains a `DecisionTreeRegressor` with the notebook's 80/20 split and `random_state=42`, then serves predictions from the trained model.
+A multi-page React app and FastAPI service for exploring the UCI Airfoil Self-Noise dataset and predicting scaled sound-pressure level (dB).
 
-## Run on Windows
+## Requirements
 
-From this project directory in PowerShell:
+- Python 3.10 or newer
+- Node.js 20.19+ or 22.12+
+
+## Run the backend
+
+From the project root, create and activate a virtual environment, then install the backend dependencies:
 
 ```powershell
-& '.\.venv\Scripts\python.exe' -m pip install -r requirements.txt
-& '.\.venv\Scripts\python.exe' app.py
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Stop the server with `Ctrl+C`.
+The backend loads `backend/model/airfoil_final_model.pkl` at startup. The repository includes a working Decision Tree model trained on the bundled dataset. To use your own trained model, copy your scikit-learn estimator to that exact path, serialized with `joblib.dump(model, "backend/model/airfoil_final_model.pkl")`. It must accept the five features in this order: frequency, angle of attack, chord length, free-stream velocity, and suction-side displacement thickness. Keep the scikit-learn version used to train the model aligned with the version in `requirements.txt`, then restart the backend after replacing the file.
 
-The project includes `data/airfoil_self_noise.csv`, downloaded from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/291/airfoil+self+noise), so the application does not need network access at runtime.
+The bundled `backend/data/metrics.json` contains illustrative comparison numbers, **not verified evaluation results**. Replace them with metrics from your own model evaluations. Feature importance values are saved separately in `backend/data/feature_importance.json`.
+
+## Run the frontend
+
+In a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Set `VITE_API_URL` in `frontend/.env` if the backend is hosted at a different URL.
+
+## API
+
+- `POST /predict` — JSON fields: `frequency`, `attack_angle`, `chord_length`, `free_stream_velocity`, `displacement_thickness`.
+- `GET /metrics` — editable model-comparison metrics.
+- `GET /feature-importance` — editable feature-importance data.
+- `GET /dataset` — dataset statistics, correlations, and observations for charts.
+- `GET /actual-vs-predicted` — held-out predictions from the loaded model.
+
+The source data is the [UCI Airfoil Self-Noise dataset](https://archive.ics.uci.edu/dataset/291/airfoil+self+noise).
