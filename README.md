@@ -34,6 +34,17 @@ npm run dev
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Set `VITE_API_URL` in `frontend/.env` if the backend is hosted at a different URL.
 
+## Deploy the frontend and API to Vercel
+
+The React frontend and FastAPI backend must be deployed as separate Vercel projects from this repository:
+
+1. Create the API project with the repository root as its **Root Directory**. Vercel uses `pyproject.toml` to load `backend.main:app`.
+2. Add `FRONTEND_ORIGINS` to the API project's environment variables with the full frontend origin, for example `https://your-frontend.vercel.app`, then deploy the API. Its deployment URL is the API base URL.
+3. Create the frontend project from the same repository with `frontend` as its **Root Directory**.
+4. Add `VITE_API_URL` to the frontend project's environment variables using the API deployment URL (for example, `https://your-api.vercel.app`), then redeploy the frontend.
+
+Vercel's function filesystem is temporary, so prediction history uses `/tmp` there and is not durable across function instances. Use a hosted database if history must persist in production.
+
 ## API
 
 - `POST /predict` — JSON fields: `frequency`, `attack_angle`, `chord_length`, `free_stream_velocity`, `displacement_thickness`.

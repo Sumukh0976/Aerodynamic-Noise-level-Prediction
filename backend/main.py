@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import sqlite3
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
@@ -20,7 +21,14 @@ MODEL_PATH = BACKEND_DIR / "model" / "airfoil_final_model.pkl"
 DATA_PATH = PROJECT_DIR / "data" / "airfoil_self_noise.csv"
 METRICS_PATH = BACKEND_DIR / "data" / "metrics.json"
 IMPORTANCE_PATH = BACKEND_DIR / "data" / "feature_importance.json"
-HISTORY_DB_PATH = BACKEND_DIR / "data" / "prediction_history.sqlite3"
+DEFAULT_HISTORY_DB_PATH = (
+    Path("/tmp/prediction_history.sqlite3")
+    if os.environ.get("VERCEL")
+    else BACKEND_DIR / "data" / "prediction_history.sqlite3"
+)
+HISTORY_DB_PATH = Path(
+    os.environ.get("AERONOISE_HISTORY_DB_PATH", str(DEFAULT_HISTORY_DB_PATH))
+)
 HISTORY_LIMIT = 10
 FEATURE_COLUMNS = [
     "frequency",
@@ -278,7 +286,15 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+    allow_origins=[
+        "http://127.0.0.1:5173",
+        "http://localhost:5173",
+        *[
+            origin.strip().rstrip("/")
+            for origin in os.environ.get("FRONTEND_ORIGINS", "").split(",")
+            if origin.strip()
+        ],
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
