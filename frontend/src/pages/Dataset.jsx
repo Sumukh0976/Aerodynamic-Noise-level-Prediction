@@ -7,7 +7,7 @@ import { FEATURES, histogram } from "../data.js";
 import { ChartCard, FeatureSelect, MetricCard, SectionHeading } from "../components/Widgets.jsx";
 
 const DATASET_FEATURES = [...FEATURES, { key: "scaled_sound_pressure", label: "Scaled sound pressure", unit: "dB", shortLabel: "Sound pressure" }];
-const FEATURE_COLORS = ["#54758c", "#7891a2", "#80988c", "#a58e6d", "#8a8199", "#a87570"];
+const FEATURE_COLORS = ["#3d81b8", "#6e9dbd", "#80988c", "#a58e6d", "#8a8199", "#a87570"];
 
 function Heatmap({ data }) {
   const features = [...data.features, data.target];
@@ -68,7 +68,7 @@ export default function Dataset() {
                 <XAxis dataKey="range" tick={{ fill: "#596a75", fontSize: 10 }} interval="preserveStartEnd" />
                 <YAxis tick={{ fill: "#596a75", fontSize: 10 }} />
                 <Tooltip contentStyle={{ background: "#fff", border: "1px solid #dfe4e7", borderRadius: 5, color: "#293943" }} />
-                <Bar dataKey="count" fill="#66859a" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="count" fill="#367fb8" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

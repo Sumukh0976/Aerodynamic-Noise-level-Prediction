@@ -12,7 +12,7 @@ export default function About() {
   return (
     <div className="page-container">
       <SectionHeading eyebrow="PROJECT NOTES / 06" title="From data to decibels.">
-        AeroNoise AI is an educational machine-learning project for investigating airfoil self-noise using measured wind-tunnel data.
+        AeroNoise is an educational machine-learning project for investigating airfoil self-noise using measured wind-tunnel data.
       </SectionHeading>
       <section className="about-intro glass-card">
         <div><p className="eyebrow">PROJECT OBJECTIVE</p><h2>Estimate scaled sound pressure from flow conditions.</h2></div>

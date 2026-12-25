@@ -4,7 +4,7 @@ import { getFeatureImportance } from "../api.js";
 import { FEATURES } from "../data.js";
 import { ChartCard, SectionHeading } from "../components/Widgets.jsx";
 
-const COLORS = ["#54758c", "#7891a2", "#80988c", "#a58e6d", "#8a8199"];
+const COLORS = ["#3d81b8", "#6e9dbd", "#80988c", "#a58e6d", "#8a8199"];
 
 export default function Insights() {
   const [data, setData] = useState(null);

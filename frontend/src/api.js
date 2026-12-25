@@ -37,8 +37,10 @@ async function parseResponse(response) {
 
 export const getMetrics = () => request("/metrics");
 export const getDataset = () => request("/dataset");
+export const getHistory = () => request("/history");
 export const getFeatureImportance = () => request("/feature-importance");
 export const getActualPredicted = () => request("/actual-vs-predicted");
-export const predict = (values) => post("/predict", values);
+export const predict = (values, { saveHistory = false } = {}) =>
+  post(`/predict${saveHistory ? "?save_history=true" : ""}`, values);
 
 export { API_URL };

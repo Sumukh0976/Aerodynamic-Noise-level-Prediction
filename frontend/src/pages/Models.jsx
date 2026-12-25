@@ -5,7 +5,7 @@ import {
 import { getActualPredicted, getMetrics } from "../api.js";
 import { ChartCard, MetricCard, SectionHeading } from "../components/Widgets.jsx";
 
-const MODEL_COLORS = ["#54758c", "#7891a2", "#80988c", "#a58e6d", "#8a8199", "#a87570"];
+const MODEL_COLORS = ["#3d81b8", "#6e9dbd", "#80988c", "#a58e6d", "#8a8199", "#a87570"];
 
 export default function Models() {
   const [metrics, setMetrics] = useState(null);
@@ -44,8 +44,8 @@ export default function Models() {
                 <YAxis tick={{ fill: "#596a75", fontSize: 10 }} />
                 <Tooltip contentStyle={{ background: "#fff", border: "1px solid #dfe4e7", borderRadius: 5, color: "#293943" }} />
                 <Legend wrapperStyle={{ color: "#52636e", fontSize: 11 }} />
-                <Bar dataKey="mae" name="MAE" fill="#66859a" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="rmse" name="RMSE" fill="#a1b1ba" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="mae" name="MAE" fill="#367fb8" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="rmse" name="RMSE" fill="#92b4cb" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

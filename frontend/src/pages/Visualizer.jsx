@@ -39,7 +39,7 @@ export default function Visualizer() {
       <div className="visualizer-layout">
         <section className="visualizer-scene glass-card">
           <Suspense fallback={<div className="scene-loader">Loading interactive scene…</div>}>
-            <Airfoil3D interactive angle={values.attack_angle} chord={values.chord_length} velocity={values.free_stream_velocity} />
+            <Airfoil3D interactive angle={values.attack_angle} chord={values.chord_length} />
           </Suspense>
           <div className="scene-hud"><span>FLOW SPEED <b>{values.free_stream_velocity.toFixed(1)} m/s</b></span><span>ANGLE <b>{values.attack_angle.toFixed(1)}°</b></span><span>DRAG TO ORBIT</span></div>
           <div className="sound-wave" style={{ "--wave-intensity": intensity }} aria-hidden="true"><i /><i /><i /></div>

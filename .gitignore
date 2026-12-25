@@ -4,6 +4,9 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 backend/__pycache__/
+backend/data/prediction_history.sqlite3
+backend/data/prediction_history.sqlite3-shm
+backend/data/prediction_history.sqlite3-wal
 
 .venv/
 node_modules/

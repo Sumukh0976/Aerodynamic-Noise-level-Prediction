@@ -1,6 +1,7 @@
 import json
 import math
-from contextlib import asynccontextmanager
+import sqlite3
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,8 @@ MODEL_PATH = BACKEND_DIR / "model" / "airfoil_final_model.pkl"
 DATA_PATH = PROJECT_DIR / "data" / "airfoil_self_noise.csv"
 METRICS_PATH = BACKEND_DIR / "data" / "metrics.json"
 IMPORTANCE_PATH = BACKEND_DIR / "data" / "feature_importance.json"
+HISTORY_DB_PATH = BACKEND_DIR / "data" / "prediction_history.sqlite3"
+HISTORY_LIMIT = 10
 FEATURE_COLUMNS = [
     "frequency",
     "attack-angle",
@@ -70,6 +73,68 @@ def load_json(path: Path) -> dict[str, Any]:
     return payload
 
 
+def initialize_history_store() -> None:
+    HISTORY_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(HISTORY_DB_PATH)) as connection:
+        with connection:
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS prediction_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    created_at TEXT NOT NULL DEFAULT (
+                        strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                    ),
+                    frequency REAL NOT NULL,
+                    attack_angle REAL NOT NULL,
+                    chord_length REAL NOT NULL,
+                    free_stream_velocity REAL NOT NULL,
+                    displacement_thickness REAL NOT NULL,
+                    predicted_spl REAL NOT NULL
+                )
+                """
+            )
+
+
+def save_prediction(payload: PredictionInput, prediction: float) -> int:
+    values = [getattr(payload, feature) for feature in API_FEATURES]
+    with closing(sqlite3.connect(HISTORY_DB_PATH, timeout=10)) as connection:
+        with connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO prediction_history (
+                    frequency,
+                    attack_angle,
+                    chord_length,
+                    free_stream_velocity,
+                    displacement_thickness,
+                    predicted_spl
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                [*values, prediction],
+            )
+            return int(cursor.lastrowid)
+
+
+def read_prediction_history() -> dict[str, Any]:
+    with closing(sqlite3.connect(HISTORY_DB_PATH, timeout=10)) as connection:
+        connection.row_factory = sqlite3.Row
+        with connection:
+            total = connection.execute(
+                "SELECT COUNT(*) FROM prediction_history"
+            ).fetchone()[0]
+            rows = connection.execute(
+                """
+                SELECT id, created_at, frequency, attack_angle, chord_length,
+                       free_stream_velocity, displacement_thickness, predicted_spl
+                FROM prediction_history
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (HISTORY_LIMIT,),
+            ).fetchall()
+    return {"total": total, "records": [dict(row) for row in rows]}
+
+
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     if not MODEL_PATH.is_file():
@@ -89,6 +154,7 @@ async def lifespan(application: FastAPI):
     if missing_columns:
         raise ValueError(f"Dataset is missing required columns: {missing_columns}")
 
+    initialize_history_store()
     application.state.model = model
     application.state.dataset = data
     yield
@@ -116,12 +182,24 @@ def health() -> dict[str, str]:
 
 
 @app.post("/predict")
-def predict(payload: PredictionInput, request: Request) -> dict[str, float]:
+def predict(
+    payload: PredictionInput,
+    request: Request,
+    save_history: bool = False,
+) -> dict[str, Any]:
     values = [getattr(payload, feature) for feature in API_FEATURES]
     prediction = float(request.app.state.model.predict(np.asarray([values], dtype=float))[0])
     if not math.isfinite(prediction):
         raise HTTPException(status_code=500, detail="The model returned a non-finite prediction.")
-    return {"predicted_spl": prediction}
+    result: dict[str, Any] = {"predicted_spl": prediction}
+    if save_history:
+        result["history_id"] = save_prediction(payload, prediction)
+    return result
+
+
+@app.get("/history")
+def prediction_history() -> dict[str, Any]:
+    return read_prediction_history()
 
 
 @app.get("/metrics")

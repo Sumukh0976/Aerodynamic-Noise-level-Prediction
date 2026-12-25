@@ -37,6 +37,8 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Set `VITE_API_URL` in `fron
 ## API
 
 - `POST /predict` — JSON fields: `frequency`, `attack_angle`, `chord_length`, `free_stream_velocity`, `displacement_thickness`.
+- `POST /predict?save_history=true` — optionally store a successful prediction in the local SQLite history database.
+- `GET /history` — total saved predictions and the 10 most recent entries. Older entries remain stored locally.
 - `GET /metrics` — editable model-comparison metrics.
 - `GET /feature-importance` — editable feature-importance data.
 - `GET /dataset` — dataset statistics, correlations, and observations for charts.

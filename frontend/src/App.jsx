@@ -10,11 +10,12 @@ const Visualizer = lazy(() => import("./pages/Visualizer.jsx"));
 const Dataset = lazy(() => import("./pages/Dataset.jsx"));
 const Models = lazy(() => import("./pages/Models.jsx"));
 const Insights = lazy(() => import("./pages/Insights.jsx"));
+const History = lazy(() => import("./pages/History.jsx"));
 const About = lazy(() => import("./pages/About.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 
 function PageLoader() {
-  return <div className="page-loader"><span className="loader-orbit" />Loading AeroNoise AI…</div>;
+  return <div className="page-loader"><span className="loader-orbit" />Loading AeroNoise…</div>;
 }
 
 function AnimatedRoutes() {
@@ -37,6 +38,7 @@ function AnimatedRoutes() {
             <Route path="/dataset" element={<Dataset />} />
             <Route path="/models" element={<Models />} />
             <Route path="/insights" element={<Insights />} />
+            <Route path="/history" element={<History />} />
             <Route path="/about" element={<About />} />
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<Navigate to="/404" replace />} />

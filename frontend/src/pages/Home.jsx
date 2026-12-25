@@ -26,7 +26,7 @@ export default function Home() {
           <Suspense fallback={<div className="scene-loader">Loading 3D airfoil…</div>}>
             <Airfoil3D className="hero-scene" />
           </Suspense>
-          <div className="scene-caption"><span>LIVE FLOW MODEL</span><span>NACA STYLE / 0012</span></div>
+          <div className="scene-caption"><span>AIRFOIL MODEL</span><span>NACA STYLE / 0012</span></div>
           <div className="scene-coordinate">CHORD SECTION · 3D</div>
         </div>
       </section>

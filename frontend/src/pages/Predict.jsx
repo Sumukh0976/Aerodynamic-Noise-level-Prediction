@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { createDefaultInputs } from "../data.js";
 import { predict } from "../api.js";
 import { InputControls, ResultGauge, SectionHeading } from "../components/Widgets.jsx";
@@ -9,6 +10,7 @@ const Airfoil3D = lazy(() => import("../components/Airfoil3D.jsx"));
 export default function Predict() {
   const [values, setValues] = useState(createDefaultInputs);
   const [result, setResult] = useState(null);
+  const [historyId, setHistoryId] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -17,9 +19,11 @@ export default function Predict() {
     setLoading(true);
     setError("");
     setResult(null);
+    setHistoryId(null);
     try {
-      const response = await predict(values);
+      const response = await predict(values, { saveHistory: true });
       setResult(response.predicted_spl);
+      setHistoryId(response.history_id);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -48,10 +52,10 @@ export default function Predict() {
               interactive
               angle={values.attack_angle}
               chord={values.chord_length}
-              velocity={values.free_stream_velocity}
             />
           </Suspense>
           <ResultGauge value={result} />
+          {historyId && <p className="history-save-note">Saved to history · <Link to="/history">View recent predictions</Link></p>}
           {error && <div className="error-banner" role="alert">{error}</div>}
         </div>
       </div>
