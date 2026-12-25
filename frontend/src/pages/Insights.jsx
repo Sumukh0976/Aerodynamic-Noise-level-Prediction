@@ -4,7 +4,7 @@ import { getFeatureImportance } from "../api.js";
 import { FEATURES } from "../data.js";
 import { ChartCard, SectionHeading } from "../components/Widgets.jsx";
 
-const COLORS = ["#64dce8", "#7497ff", "#55d7ad", "#f3bd70", "#c48af1"];
+const COLORS = ["#54758c", "#7891a2", "#80988c", "#a58e6d", "#8a8199"];
 
 export default function Insights() {
   const [data, setData] = useState(null);
@@ -23,10 +23,10 @@ export default function Insights() {
           <div className="importance-chart">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.features} layout="vertical" margin={{ top: 8, right: 25, bottom: 8, left: 14 }}>
-                <CartesianGrid stroke="#243348" horizontal={false} />
-                <XAxis type="number" domain={[0, "auto"]} tick={{ fill: "#8091a8", fontSize: 10 }} />
-                <YAxis type="category" dataKey="label" width={130} tick={{ fill: "#aab6c8", fontSize: 10 }} />
-                <Tooltip formatter={(value) => Number(value).toFixed(3)} contentStyle={{ background: "#101c2c", border: "1px solid #283b52", borderRadius: 10 }} />
+                <CartesianGrid stroke="#e6eaed" horizontal={false} />
+                <XAxis type="number" domain={[0, "auto"]} tick={{ fill: "#596a75", fontSize: 10 }} />
+                <YAxis type="category" dataKey="label" width={130} tick={{ fill: "#52636e", fontSize: 10 }} />
+                <Tooltip formatter={(value) => Number(value).toFixed(3)} contentStyle={{ background: "#fff", border: "1px solid #dfe4e7", borderRadius: 5, color: "#293943" }} />
                 <Bar dataKey="importance" name="Importance" radius={[0, 5, 5, 0]}>{data.features.map((feature, index) => <Cell key={feature.key} fill={COLORS[index % COLORS.length]} />)}</Bar>
               </BarChart>
             </ResponsiveContainer>

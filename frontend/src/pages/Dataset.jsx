@@ -7,7 +7,7 @@ import { FEATURES, histogram } from "../data.js";
 import { ChartCard, FeatureSelect, MetricCard, SectionHeading } from "../components/Widgets.jsx";
 
 const DATASET_FEATURES = [...FEATURES, { key: "scaled_sound_pressure", label: "Scaled sound pressure", unit: "dB", shortLabel: "Sound pressure" }];
-const FEATURE_COLORS = ["#70e4f4", "#91a5ff", "#61d8b2", "#f0bb70", "#d18cf4", "#ff7c87"];
+const FEATURE_COLORS = ["#54758c", "#7891a2", "#80988c", "#a58e6d", "#8a8199", "#a87570"];
 
 function Heatmap({ data }) {
   const features = [...data.features, data.target];
@@ -21,7 +21,7 @@ function Heatmap({ data }) {
             <span className="heatmap-label">{DATASET_FEATURES.find((feature) => feature.key === row)?.shortLabel}</span>
             {features.map((column) => {
               const value = data.correlation[row][column];
-              return <span key={column} className="heat-cell" title={`${row} / ${column}: ${value.toFixed(2)}`} style={{ backgroundColor: `rgba(${value < 0 ? "245, 127, 145" : "83, 210, 228"}, ${0.13 + Math.abs(value) * 0.78})` }}>{value.toFixed(2)}</span>;
+              return <span key={column} className="heat-cell" title={`${row} / ${column}: ${value.toFixed(2)}`} style={{ backgroundColor: `rgba(${value < 0 ? "184, 126, 118" : "113, 145, 124"}, ${0.1 + Math.abs(value) * 0.28})` }}>{value.toFixed(2)}</span>;
             })}
           </div>
         ))}
@@ -64,11 +64,11 @@ export default function Dataset() {
           <div className="chart-frame chart-frame-short">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={distribution} margin={{ top: 18, right: 12, left: -12, bottom: 4 }}>
-                <CartesianGrid stroke="#243348" vertical={false} />
-                <XAxis dataKey="range" tick={{ fill: "#8091a8", fontSize: 10 }} interval="preserveStartEnd" />
-                <YAxis tick={{ fill: "#8091a8", fontSize: 10 }} />
-                <Tooltip contentStyle={{ background: "#101c2c", border: "1px solid #283b52", borderRadius: 10 }} />
-                <Bar dataKey="count" fill="#62dce9" radius={[4, 4, 0, 0]} />
+                <CartesianGrid stroke="#e6eaed" vertical={false} />
+                <XAxis dataKey="range" tick={{ fill: "#596a75", fontSize: 10 }} interval="preserveStartEnd" />
+                <YAxis tick={{ fill: "#596a75", fontSize: 10 }} />
+                <Tooltip contentStyle={{ background: "#fff", border: "1px solid #dfe4e7", borderRadius: 5, color: "#293943" }} />
+                <Bar dataKey="count" fill="#66859a" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -80,10 +80,10 @@ export default function Dataset() {
           <div className="chart-frame">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 16, right: 22, bottom: 18, left: 8 }}>
-                <CartesianGrid stroke="#243348" />
-                <XAxis type="number" dataKey="x" name={feature?.label} tick={{ fill: "#8091a8", fontSize: 10 }} domain={["auto", "auto"]} tickFormatter={(value) => Number(value).toPrecision(2)} />
-                <YAxis type="number" dataKey="y" name="Sound pressure" unit=" dB" tick={{ fill: "#8091a8", fontSize: 10 }} domain={["auto", "auto"]} />
-                <Tooltip cursor={{ strokeDasharray: "3 3" }} contentStyle={{ background: "#101c2c", border: "1px solid #283b52", borderRadius: 10 }} />
+                <CartesianGrid stroke="#e6eaed" />
+                <XAxis type="number" dataKey="x" name={feature?.label} tick={{ fill: "#596a75", fontSize: 10 }} domain={["auto", "auto"]} tickFormatter={(value) => Number(value).toPrecision(2)} />
+                <YAxis type="number" dataKey="y" name="Sound pressure" unit=" dB" tick={{ fill: "#596a75", fontSize: 10 }} domain={["auto", "auto"]} />
+                <Tooltip cursor={{ strokeDasharray: "3 3" }} contentStyle={{ background: "#fff", border: "1px solid #dfe4e7", borderRadius: 5, color: "#293943" }} />
                 <Scatter data={scatter} fill={FEATURE_COLORS[DATASET_FEATURES.findIndex((item) => item.key === selected)]} fillOpacity={0.55} />
               </ScatterChart>
             </ResponsiveContainer>

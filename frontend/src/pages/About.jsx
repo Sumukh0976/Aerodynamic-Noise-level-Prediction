@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { SectionHeading } from "../components/Widgets.jsx";
 
 const steps = [
@@ -22,10 +21,10 @@ export default function About() {
       <section className="timeline-section">
         <div className="subsection-heading"><p className="eyebrow">METHODOLOGY</p><h2>A transparent workflow.</h2></div>
         <div className="timeline">
-          {steps.map(([number, title, description], index) => (
-            <motion.article className="timeline-step" key={number} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ delay: index * 0.08 }}>
+          {steps.map(([number, title, description]) => (
+            <article className="timeline-step" key={number}>
               <span className="timeline-marker">{number}</span><div><h3>{title}</h3><p>{description}</p></div>
-            </motion.article>
+            </article>
           ))}
         </div>
       </section>

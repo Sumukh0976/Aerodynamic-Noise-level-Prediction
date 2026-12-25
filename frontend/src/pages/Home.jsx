@@ -1,5 +1,4 @@
 import { lazy, Suspense } from "react";
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { MetricCard } from "../components/Widgets.jsx";
 
@@ -9,19 +8,19 @@ export default function Home() {
   return (
     <div className="page-container">
       <section className="hero-grid">
-        <motion.div className="hero-copy" initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
-          <p className="eyebrow"><span className="live-dot" /> AERODYNAMIC SOUND INTELLIGENCE</p>
-          <p className="project-title">AERODYNAMIC NOISE LEVEL PREDICTION USING MACHINE LEARNING</p>
-          <h1>Make the invisible<br />sound <span>visible.</span></h1>
+        <div className="hero-copy">
+          <p className="eyebrow">AIRFOIL AEROACOUSTICS</p>
+          <p className="project-title">UCI AIRFOIL SELF-NOISE DATASET · REGRESSION STUDY</p>
+          <h1>Understanding<br />airfoil <span>noise.</span></h1>
           <p className="hero-description">
-            Explore how airfoil geometry and flow conditions shape aerodynamic noise. AeroNoise AI brings the UCI Airfoil Self-Noise dataset to life with an interactive 3D lab and a machine-learning sound-pressure predictor.
+            Explore how airfoil geometry and flow conditions shape aerodynamic noise. Use wind-tunnel measurements, an interactive 3D view and a regression model to investigate sound pressure.
           </p>
           <div className="hero-actions">
             <Link className="button-primary" to="/predict">Try Prediction <span>↗</span></Link>
             <Link className="button-secondary" to="/visualizer">Explore 3D <span>◉</span></Link>
           </div>
-          <div className="hero-note"><span>01</span> REGRESSION · UCI AIRFOIL SELF-NOISE · SCALED SPL (dB)</div>
-        </motion.div>
+          <div className="hero-note">UCI AIRFOIL SELF-NOISE · SCALED SPL (dB)</div>
+        </div>
         <div className="hero-visual glass-card">
           <div className="visual-grid" />
           <Suspense fallback={<div className="scene-loader">Loading 3D airfoil…</div>}>

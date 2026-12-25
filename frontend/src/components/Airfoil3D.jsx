@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Sparkles } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 
 function foilShape() {
@@ -55,15 +55,14 @@ function AirfoilModel({ angle, chord, velocity, interactive }) {
     <>
       <group ref={group} position={[0, 0, 0]}>
         <mesh geometry={geometry} rotation={[Math.PI / 2, 0, 0]}>
-          <meshStandardMaterial color="#71e6f3" metalness={0.72} roughness={0.23} emissive="#0b5263" emissiveIntensity={0.36} />
+          <meshStandardMaterial color="#6d879a" metalness={0.08} roughness={0.68} />
         </mesh>
-        <mesh position={[-0.95, 0, 0.06]}><sphereGeometry args={[0.035, 16, 16]} /><meshBasicMaterial color="#efffff" /></mesh>
+        <mesh position={[-0.95, 0, 0.06]}><sphereGeometry args={[0.035, 16, 16]} /><meshBasicMaterial color="#f7f8f8" /></mesh>
       </group>
       <points ref={particles}>
         <bufferGeometry><bufferAttribute attach="attributes-position" count={particleCount} array={positions} itemSize={3} /></bufferGeometry>
-        <pointsMaterial color="#77dcff" size={0.026} transparent opacity={0.74} sizeAttenuation />
+        <pointsMaterial color="#8da6b5" size={0.018} transparent opacity={0.48} sizeAttenuation />
       </points>
-      <Sparkles count={24} scale={[4.5, 2.2, 1.4]} size={1.3} speed={0.2} color="#4b91ff" opacity={0.42} />
     </>
   );
 }
@@ -73,8 +72,8 @@ export default function Airfoil3D({ angle = 5, chord = 0.16, velocity = 50, inte
     <div className={`airfoil-canvas ${className}`}>
       <Canvas camera={{ position: [0.2, 0.65, 4.1], fov: 42 }} dpr={[1, 1.6]} gl={{ antialias: true, alpha: true }}>
         <ambientLight intensity={1.1} />
-        <directionalLight position={[2, 3, 4]} intensity={2.1} color="#d5f5ff" />
-        <pointLight position={[-2, 1, -2]} intensity={1.4} color="#148ca5" />
+        <directionalLight position={[2, 3, 4]} intensity={1.7} color="#ffffff" />
+        <pointLight position={[-2, 1, -2]} intensity={0.55} color="#c4d3dc" />
         <AirfoilModel angle={angle} chord={chord} velocity={velocity} interactive={interactive} />
         <OrbitControls enablePan={interactive} enableZoom={interactive} enableDamping dampingFactor={0.08} autoRotate={!interactive} autoRotateSpeed={0.55} />
       </Canvas>

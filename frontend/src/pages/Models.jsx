@@ -5,7 +5,7 @@ import {
 import { getActualPredicted, getMetrics } from "../api.js";
 import { ChartCard, MetricCard, SectionHeading } from "../components/Widgets.jsx";
 
-const MODEL_COLORS = ["#66dce9", "#7598ff", "#53d4aa", "#f3bd70", "#c08bf1", "#f48292"];
+const MODEL_COLORS = ["#54758c", "#7891a2", "#80988c", "#a58e6d", "#8a8199", "#a87570"];
 
 export default function Models() {
   const [metrics, setMetrics] = useState(null);
@@ -39,13 +39,13 @@ export default function Models() {
           <div className="chart-frame chart-frame-short">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 16, right: 8, bottom: 35, left: -12 }}>
-                <CartesianGrid stroke="#243348" vertical={false} />
-                <XAxis dataKey="name" interval={0} angle={-18} textAnchor="end" height={65} tick={{ fill: "#91a1b6", fontSize: 9 }} />
-                <YAxis tick={{ fill: "#8091a8", fontSize: 10 }} />
-                <Tooltip contentStyle={{ background: "#101c2c", border: "1px solid #283b52", borderRadius: 10 }} />
-                <Legend wrapperStyle={{ color: "#aab6c8", fontSize: 11 }} />
-                <Bar dataKey="mae" name="MAE" fill="#64dce8" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="rmse" name="RMSE" fill="#7298ff" radius={[3, 3, 0, 0]} />
+                <CartesianGrid stroke="#e6eaed" vertical={false} />
+                <XAxis dataKey="name" interval={0} angle={-18} textAnchor="end" height={65} tick={{ fill: "#596a75", fontSize: 9 }} />
+                <YAxis tick={{ fill: "#596a75", fontSize: 10 }} />
+                <Tooltip contentStyle={{ background: "#fff", border: "1px solid #dfe4e7", borderRadius: 5, color: "#293943" }} />
+                <Legend wrapperStyle={{ color: "#52636e", fontSize: 11 }} />
+                <Bar dataKey="mae" name="MAE" fill="#66859a" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="rmse" name="RMSE" fill="#a1b1ba" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -54,10 +54,10 @@ export default function Models() {
           <div className="chart-frame chart-frame-short">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 16, right: 14, bottom: 35, left: -12 }}>
-                <CartesianGrid stroke="#243348" vertical={false} />
-                <XAxis dataKey="name" interval={0} angle={-18} textAnchor="end" height={65} tick={{ fill: "#91a1b6", fontSize: 9 }} />
-                <YAxis domain={[0, 1]} tick={{ fill: "#8091a8", fontSize: 10 }} />
-                <Tooltip contentStyle={{ background: "#101c2c", border: "1px solid #283b52", borderRadius: 10 }} />
+                <CartesianGrid stroke="#e6eaed" vertical={false} />
+                <XAxis dataKey="name" interval={0} angle={-18} textAnchor="end" height={65} tick={{ fill: "#596a75", fontSize: 9 }} />
+                <YAxis domain={[0, 1]} tick={{ fill: "#596a75", fontSize: 10 }} />
+                <Tooltip contentStyle={{ background: "#fff", border: "1px solid #dfe4e7", borderRadius: 5, color: "#293943" }} />
                 <Bar dataKey="r2" name="R²" radius={[3, 3, 0, 0]}>{chartData.map((model, index) => <Cell key={model.name} fill={MODEL_COLORS[index % MODEL_COLORS.length]} />)}</Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -67,12 +67,12 @@ export default function Models() {
           <div className="chart-frame">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 18, right: 22, bottom: 18, left: 10 }}>
-                <CartesianGrid stroke="#243348" />
-                <XAxis type="number" dataKey="actual" name="Actual" unit=" dB" domain={[100, 145]} tick={{ fill: "#8091a8", fontSize: 10 }} />
-                <YAxis type="number" dataKey="predicted" name="Predicted" unit=" dB" domain={[100, 145]} tick={{ fill: "#8091a8", fontSize: 10 }} />
-                <ReferenceLine segment={[{ x: 100, y: 100 }, { x: 145, y: 145 }]} stroke="#7f94ad" strokeDasharray="5 5" />
-                <Tooltip contentStyle={{ background: "#101c2c", border: "1px solid #283b52", borderRadius: 10 }} />
-                <Scatter data={comparison?.records ?? []} fill="#6bddea" fillOpacity={0.62} />
+                <CartesianGrid stroke="#e6eaed" />
+                <XAxis type="number" dataKey="actual" name="Actual" unit=" dB" domain={[100, 145]} tick={{ fill: "#596a75", fontSize: 10 }} />
+                <YAxis type="number" dataKey="predicted" name="Predicted" unit=" dB" domain={[100, 145]} tick={{ fill: "#596a75", fontSize: 10 }} />
+                <ReferenceLine segment={[{ x: 100, y: 100 }, { x: 145, y: 145 }]} stroke="#9aa6ad" strokeDasharray="5 5" />
+                <Tooltip contentStyle={{ background: "#fff", border: "1px solid #dfe4e7", borderRadius: 5, color: "#293943" }} />
+                <Scatter data={comparison?.records ?? []} fill="#66859a" fillOpacity={0.62} />
               </ScatterChart>
             </ResponsiveContainer>
           </div>

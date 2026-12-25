@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { FEATURES, formatValue } from "../data.js";
 
 export function SectionHeading({ eyebrow, title, children, action }) {
@@ -58,7 +57,7 @@ export function InputControls({ values, setValues, compact = false }) {
 }
 
 export function MetricCard({ label, value, note }) {
-  return <motion.article className="metric-card glass-card" whileHover={{ y: -3 }}><span>{label}</span><strong>{value}</strong><small>{note}</small></motion.article>;
+  return <article className="metric-card glass-card"><span>{label}</span><strong>{value}</strong><small>{note}</small></article>;
 }
 
 export function ChartCard({ title, description, children, className = "" }) {
