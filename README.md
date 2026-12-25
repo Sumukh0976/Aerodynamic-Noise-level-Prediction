@@ -38,6 +38,7 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Set `VITE_API_URL` in `fron
 
 - `POST /predict` — JSON fields: `frequency`, `attack_angle`, `chord_length`, `free_stream_velocity`, `displacement_thickness`.
 - `POST /predict?save_history=true` — optionally store a successful prediction in the local SQLite history database.
+- `POST /predict/batch` — upload a CSV as multipart field `file`; the response is a CSV with a `predicted_spl` column and each row is saved to history.
 - `GET /history` — total saved predictions and the 10 most recent entries. Older entries remain stored locally.
 - `GET /metrics` — editable model-comparison metrics.
 - `GET /feature-importance` — editable feature-importance data.
@@ -45,3 +46,5 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Set `VITE_API_URL` in `fron
 - `GET /actual-vs-predicted` — held-out predictions from the loaded model.
 
 The source data is the [UCI Airfoil Self-Noise dataset](https://archive.ics.uci.edu/dataset/291/airfoil+self+noise).
+
+Prediction history is stored locally in `backend/data/prediction_history.sqlite3` and is excluded from Git. CSV batch uploads may use the bundled dataset's hyphenated feature headers or the predictor's snake-case field names; each input must satisfy the same value ranges as a single prediction.

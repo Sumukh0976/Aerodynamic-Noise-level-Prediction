@@ -49,7 +49,7 @@ export const FEATURES = [
     shortLabel: "Thickness",
     unit: "m",
     min: 0.0004,
-    max: 0.0584,
+    max: 0.0585,
     step: 0.00001,
     defaultValue: 0.00266337,
     explanation: "Boundary-layer displacement thickness describes the near-surface flow profile.",

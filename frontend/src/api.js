@@ -24,6 +24,28 @@ async function post(path, payload) {
   return parseResponse(response);
 }
 
+async function postFile(path, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: "POST",
+      body: formData,
+    });
+  } catch {
+    throw new Error("The API is unavailable. Start the backend and try again.");
+  }
+
+  if (!response.ok) return parseResponse(response);
+  const count = Number(response.headers.get("X-Prediction-Count"));
+  if (!Number.isInteger(count) || count < 1) {
+    throw new Error("The API did not return a valid prediction count.");
+  }
+  return { blob: await response.blob(), count };
+}
+
 async function parseResponse(response) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -42,5 +64,6 @@ export const getFeatureImportance = () => request("/feature-importance");
 export const getActualPredicted = () => request("/actual-vs-predicted");
 export const predict = (values, { saveHistory = false } = {}) =>
   post(`/predict${saveHistory ? "?save_history=true" : ""}`, values);
+export const predictDataset = (file) => postFile("/predict/batch", file);
 
 export { API_URL };

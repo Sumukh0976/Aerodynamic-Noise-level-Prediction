@@ -8,9 +8,9 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sklearn.model_selection import train_test_split
 
 
@@ -53,6 +53,17 @@ FEATURE_LABELS = {
     "displacement_thickness": ("Suction-side displacement thickness", "m"),
     "scaled_sound_pressure": ("Scaled sound pressure", "dB"),
 }
+CSV_FEATURE_ALIASES = {
+    "frequency": ("frequency",),
+    "attack_angle": ("attack_angle", "attack-angle", "angle-of-attack"),
+    "chord_length": ("chord_length", "chord-length"),
+    "free_stream_velocity": ("free_stream_velocity", "free-stream-velocity"),
+    "displacement_thickness": (
+        "displacement_thickness",
+        "suction-side-displacement-thickness",
+        "suction_side_displacement_thickness",
+    ),
+}
 
 
 class PredictionInput(BaseModel):
@@ -62,7 +73,7 @@ class PredictionInput(BaseModel):
     attack_angle: float = Field(ge=0, le=22.2)
     chord_length: float = Field(ge=0.0254, le=0.3048)
     free_stream_velocity: float = Field(ge=31.7, le=71.3)
-    displacement_thickness: float = Field(ge=0.0004, le=0.0584)
+    displacement_thickness: float = Field(ge=0.0004, le=0.0585)
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -89,10 +100,20 @@ def initialize_history_store() -> None:
                     chord_length REAL NOT NULL,
                     free_stream_velocity REAL NOT NULL,
                     displacement_thickness REAL NOT NULL,
-                    predicted_spl REAL NOT NULL
+                    predicted_spl REAL NOT NULL,
+                    source TEXT NOT NULL DEFAULT 'single'
                 )
                 """
             )
+            columns = {
+                row[1]
+                for row in connection.execute("PRAGMA table_info(prediction_history)")
+            }
+            if "source" not in columns:
+                connection.execute(
+                    "ALTER TABLE prediction_history "
+                    "ADD COLUMN source TEXT NOT NULL DEFAULT 'single'"
+                )
 
 
 def save_prediction(payload: PredictionInput, prediction: float) -> int:
@@ -107,12 +128,43 @@ def save_prediction(payload: PredictionInput, prediction: float) -> int:
                     chord_length,
                     free_stream_velocity,
                     displacement_thickness,
-                    predicted_spl
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    predicted_spl,
+                    source
+                ) VALUES (?, ?, ?, ?, ?, ?, 'single')
                 """,
                 [*values, prediction],
             )
             return int(cursor.lastrowid)
+
+
+def save_batch_predictions(
+    payloads: list[PredictionInput],
+    predictions: np.ndarray,
+) -> None:
+    rows = [
+        (
+            *(getattr(payload, feature) for feature in API_FEATURES),
+            float(prediction),
+            "batch",
+        )
+        for payload, prediction in zip(payloads, predictions)
+    ]
+    with closing(sqlite3.connect(HISTORY_DB_PATH, timeout=10)) as connection:
+        with connection:
+            connection.executemany(
+                """
+                INSERT INTO prediction_history (
+                    frequency,
+                    attack_angle,
+                    chord_length,
+                    free_stream_velocity,
+                    displacement_thickness,
+                    predicted_spl,
+                    source
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                rows,
+            )
 
 
 def read_prediction_history() -> dict[str, Any]:
@@ -125,7 +177,7 @@ def read_prediction_history() -> dict[str, Any]:
             rows = connection.execute(
                 """
                 SELECT id, created_at, frequency, attack_angle, chord_length,
-                       free_stream_velocity, displacement_thickness, predicted_spl
+                       free_stream_velocity, displacement_thickness, predicted_spl, source
                 FROM prediction_history
                 ORDER BY id DESC
                 LIMIT ?
@@ -133,6 +185,63 @@ def read_prediction_history() -> dict[str, Any]:
                 (HISTORY_LIMIT,),
             ).fetchall()
     return {"total": total, "records": [dict(row) for row in rows]}
+
+
+def read_batch_input(file: UploadFile) -> tuple[pd.DataFrame, list[PredictionInput]]:
+    if Path(file.filename or "").suffix.casefold() != ".csv":
+        raise HTTPException(status_code=400, detail="Upload a CSV file.")
+
+    try:
+        data = pd.read_csv(file.file)
+    except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError) as error:
+        raise HTTPException(status_code=400, detail=f"Unable to read the CSV: {error}") from error
+
+    data.columns = [str(column).strip().lstrip("\ufeff") for column in data.columns]
+    header_lookup = {column.casefold(): column for column in data.columns}
+    source_columns: dict[str, str] = {}
+    for feature, aliases in CSV_FEATURE_ALIASES.items():
+        matches = [header_lookup[alias] for alias in aliases if alias in header_lookup]
+        if len(matches) > 1:
+            raise HTTPException(
+                status_code=400,
+                detail=f"CSV contains multiple columns for {feature}.",
+            )
+        if not matches:
+            raise HTTPException(
+                status_code=400,
+                detail=f"CSV is missing a required feature column for {feature}.",
+            )
+        source_columns[feature] = matches[0]
+
+    if data.empty:
+        raise HTTPException(status_code=400, detail="The CSV contains no data rows.")
+
+    feature_data = data[[source_columns[feature] for feature in API_FEATURES]].copy()
+    feature_data.columns = API_FEATURES
+    payloads: list[PredictionInput] = []
+    row_errors: list[str] = []
+    invalid_row_count = 0
+    for row_number, values in enumerate(feature_data.to_dict(orient="records"), start=2):
+        try:
+            payloads.append(PredictionInput.model_validate(values))
+        except ValidationError as error:
+            invalid_row_count += 1
+            if len(row_errors) < 10:
+                details = "; ".join(
+                    f"{issue['loc'][0]}: {issue['msg']}" for issue in error.errors()
+                )
+                row_errors.append(f"Row {row_number} ({details})")
+
+    if invalid_row_count:
+        detail = (
+            f"{invalid_row_count} CSV row(s) have invalid feature values. "
+            + "; ".join(row_errors)
+        )
+        if invalid_row_count > len(row_errors):
+            detail += "; additional invalid rows omitted"
+        raise HTTPException(status_code=422, detail=detail)
+
+    return data, payloads
 
 
 @asynccontextmanager
@@ -173,6 +282,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition", "X-Prediction-Count"],
 )
 
 
@@ -200,6 +310,40 @@ def predict(
 @app.get("/history")
 def prediction_history() -> dict[str, Any]:
     return read_prediction_history()
+
+
+@app.post("/predict/batch")
+def predict_batch(request: Request, file: UploadFile = File(...)) -> Response:
+    data, payloads = read_batch_input(file)
+    values = np.asarray(
+        [
+            [getattr(payload, feature) for feature in API_FEATURES]
+            for payload in payloads
+        ],
+        dtype=float,
+    )
+    predictions = np.asarray(request.app.state.model.predict(values), dtype=float)
+    if (
+        predictions.ndim != 1
+        or len(predictions) != len(payloads)
+        or not np.isfinite(predictions).all()
+    ):
+        raise HTTPException(
+            status_code=500,
+            detail="The model returned invalid batch predictions.",
+        )
+
+    save_batch_predictions(payloads, predictions)
+    result = data.copy()
+    result["predicted_spl"] = predictions
+    return Response(
+        content=result.to_csv(index=False),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": 'attachment; filename="airfoil_predictions.csv"',
+            "X-Prediction-Count": str(len(predictions)),
+        },
+    )
 
 
 @app.get("/metrics")

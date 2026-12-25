@@ -39,6 +39,7 @@ export default function History() {
                   <thead>
                     <tr>
                       <th>Saved</th>
+                      <th>Source</th>
                       <th>Frequency (Hz)</th>
                       <th>Angle (°)</th>
                       <th>Chord (m)</th>
@@ -51,6 +52,7 @@ export default function History() {
                     {history.records.map((record) => (
                       <tr key={record.id}>
                         <td>{formatDate(record.created_at)}</td>
+                        <td>{record.source === "batch" ? "Dataset upload" : "Single prediction"}</td>
                         <td>{record.frequency.toLocaleString()}</td>
                         <td>{record.attack_angle.toFixed(1)}</td>
                         <td>{record.chord_length.toFixed(4)}</td>
