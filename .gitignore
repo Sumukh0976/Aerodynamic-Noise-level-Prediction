@@ -8,3 +8,7 @@ backend/__pycache__/
 .venv/
 node_modules/
 .env
+
+.venv/
+node_modules/
+.env
